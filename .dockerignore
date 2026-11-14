@@ -1,0 +1,16 @@
+.git
+.github
+.cnb
+.cnb.yml
+.gitignore
+__pycache__/
+*.py[cod]
+*.log
+dist/
+docker_full/
+kube/
+logs/
+.workbuddy/
+mihoyo_sms_login-main/
+*.tar
+*.tar.gz
