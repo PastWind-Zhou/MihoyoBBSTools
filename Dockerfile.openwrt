@@ -1,0 +1,35 @@
+# 米游社签到 · OpenWrt x86-64 (linux/amd64) 运行镜像
+#
+# 构建（推荐在 x86-64 主机或路由器本机执行，架构天然匹配）：
+#   docker buildx build --platform linux/amd64 -f Dockerfile.openwrt -t mihoyo-bbs:openwrt-amd64 --load .
+# 或直接跑脚本：
+#   sh docker/build-amd64.sh
+
+FROM python:3.12-alpine
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+# ca-certificates 供 httpx 校验 HTTPS；时区在 config/scheduler.ini 里配置
+# （POSIX 写法 CST-8，不依赖 tzdata）
+RUN apk add --no-cache ca-certificates
+
+WORKDIR /tmp
+COPY requirements.txt ./
+RUN pip3 install --no-cache-dir -r requirements.txt
+
+WORKDIR /var/app
+COPY . /var/app
+
+# 种子配置：挂载目录为空时由 entrypoint 复制过去，实现开箱即用
+# 日志已并入 scheduler.ini，不再需要单独的 logging.ini
+RUN mkdir -p /opt/defaults /var/app/logs \
+    && cp /var/app/config/config.yaml /opt/defaults/config.yaml \
+    && cp /var/app/config/push.ini /opt/defaults/push.ini \
+    && cp /var/app/config/scheduler.ini /opt/defaults/scheduler.ini \
+    && chmod +x /var/app/docker/entrypoint.sh
+
+VOLUME ["/var/app/config", "/var/app/logs"]
+
+ENTRYPOINT ["/var/app/docker/entrypoint.sh"]
+CMD ["python3", "./docker/scheduler.py"]

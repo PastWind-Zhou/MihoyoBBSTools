@@ -1,15 +1,28 @@
 version: "3"
 
+# OpenWrt / iStoreOS x86-64 部署文件
+# 标准文件名：复制到 /data2/MihoyoBBS/ 后可直接 up -d，无需重命名
+# Docker 数据目录：/data2/docker
+# 持久化目录：/data2/MihoyoBBS/{config,logs}
+#
+# 用法：
+#   cd /data2/MihoyoBBS && docker compose up -d
+#
+# 所有启动参数（时区、日志、调度窗口、任务名、告警）统一在
+# config/scheduler.ini 中配置，改完 docker restart mihoyo-bbs 生效。
+# 镜像内不依赖 tzdata：scheduler.ini 用 CST-8 这类 POSIX 写法设时区。
+
 services:
   mihoyo-bbs:
-    image: womsxd/mihoyo-bbs
-    restart: always
-    environment:
-      - CRON_SIGNIN=30 9 * * *
-      - MULTI=TRUE
+    image: mihoyo-bbs:openwrt-amd64
+    container_name: mihoyo-bbs
+    restart: unless-stopped
     volumes:
-      - ./config:/var/app/config
+      # 首次启动若目录为空，entrypoint 会用镜像内置配置初始化
+      - /data2/MihoyoBBS/config:/var/app/config
+      - /data2/MihoyoBBS/logs:/var/app/logs
     logging:
-      driver: "json-file"
+      driver: json-file
       options:
         max-size: "1m"
+        max-file: "2"
