@@ -3,36 +3,12 @@ import sys
 import json
 import yaml
 import tempfile
-from pathlib import Path
 from typing import Dict, Any, List
 from configparser import ConfigParser
 
+# 日志配置已统一到 config/scheduler.ini，由 loghelper.py 读取；
+# 这里不再生成独立的 logging.ini。
 
-def setup_logging():
-    config_dir = Path(__file__).parent / "config"
-    logging_ini = config_dir / "logging.ini"
-    logging_example = config_dir / "logging.ini.example"
-    
-    if not logging_ini.exists() and logging_example.exists():
-        config_parser = ConfigParser(interpolation=None)
-        config_parser.read(logging_example, encoding='utf-8')
-        
-        if config_parser.has_section('formatter_simpleFormatter'):
-            config_parser.set('formatter_simpleFormatter', 'format', '%(asctime)s - %(levelname)s - %(message)s')
-            config_parser.set('formatter_simpleFormatter', 'datefmt', '%Y-%m-%d %H:%M:%S')
-        
-        with open(logging_ini, 'w', encoding='utf-8') as f:
-            config_parser.write(f)
-        
-        print(f"已创建日志配置文件: {logging_ini}")
-    
-    elif not logging_ini.exists():
-        print("未找到 logging.ini.example，将使用默认日志配置")
-
-
-setup_logging()
-
-import config
 import main
 from loghelper import log
 

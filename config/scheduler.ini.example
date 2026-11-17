@@ -1,0 +1,77 @@
+# ============================================================
+# 米游社签到 · 唯一启动配置文件（模板）
+#
+# 复制本文件为 scheduler.ini 后按需修改：
+#   Linux / Docker : cp config/scheduler.ini.example config/scheduler.ini
+#   Windows        : copy config\scheduler.ini.example config\scheduler.ini
+#
+# 这里集中所有「怎么启动、怎么运行」的参数：时区、日志、调度
+# 窗口、任务名、验证码告警。改完重启容器或程序即可生效，
+# 无需改部署命令或重建镜像。
+#
+# 业务配置不在此文件：账号与签到开关见 config.yaml，
+#                     推送渠道与 webhook 见 push.ini。
+# ============================================================
+
+[runtime]
+# 时区：POSIX 写法，CST-8 即 UTC+8。不依赖 tzdata，Windows 与容器通用
+timezone = CST-8
+# 日志文件：相对项目根目录即可，程序自动解析为绝对路径（跨平台）
+log_file = logs/mihoyo.log
+
+[scheduler]
+# 每天执行两次，每次在下列窗口内随机取一个时间点（东八区，24 小时制，逗号分隔）
+windows = 08:30-09:30,20:30-21:30
+# 推送标题里的任务名称
+task_name = 米游社签到
+
+[captcha]
+# 验证码告警 webhook；留空则自动复用 push.ini 里 [wecomrobot] 的 url
+webhook_url =
+# 告警消息里的处理建议
+hint = 打开米游社 App「我的 → 签到」或访问 https://www.miyoushe.com/ 手动完成一次签到，验证通过后任务会自动恢复。
+
+# ============================================================
+# 以下为标准 logging 配置，由 loghelper.py 读取
+# 日志路径用 %(log_file)s 占位符，运行时由 [runtime] log_file 注入
+# 排障时把下面 level = INFO 改成 DEBUG
+# ============================================================
+[loggers]
+keys=root,AutoMihoyoBBS
+
+[handlers]
+keys=fileHandler,consoleHandler
+
+[formatters]
+keys=simpleFormatter
+
+; 缺少 root logger 会报错
+[logger_root]
+level=DEBUG
+handlers=fileHandler,consoleHandler
+
+; 业务日志：INFO，写入文件 + 控制台
+; propagate=0 防止经 root 再输出一遍（重复两行）
+[logger_AutoMihoyoBBS]
+level=INFO
+handlers=fileHandler,consoleHandler
+qualname=AutoMihoyoBBS
+propagate=0
+
+; 控制台
+[handler_consoleHandler]
+class=StreamHandler
+args=(sys.stdout,)
+level=INFO
+formatter=simpleFormatter
+
+; 文件：每天 0 点切分，保留 7 天，UTF-8
+[handler_fileHandler]
+class=handlers.TimedRotatingFileHandler
+args=('%(log_file)s', 'midnight', 1, 7, 'utf-8')
+level=INFO
+formatter=simpleFormatter
+
+[formatter_simpleFormatter]
+format=%(asctime)s - %(name)s - %(levelname)s - %(message)s
+datefmt=%Y-%m-%dT%H:%M:%S
