@@ -168,37 +168,40 @@ class Mihoyobbs:
 
     # 进行签到操作
     def signing(self):
-        if self.task_do["sign"]:
-            log.info("讨论区任务已经完成过了~")
-            return
+        # 每个社区都要单独签到：任务列表里的 sign 标志只代表"今日签到任务"是否领取，
+        # 不能代表所有论坛都已签到，因此这里不再整体跳过，逐个社区发起签到（接口本身幂等）。
         log.info("正在签到......")
         header = self.headers.copy()
         for forum in self.bbs_list:
             challenge = None
+            post_data = json.dumps({"gids": str(forum["id"])}, separators=(",", ":"))
             for retry_count in range(2):
-                post_data = json.dumps({"gids": forum["id"]})
-                post_data.replace(' ', '')
                 header["DS"] = tools.get_ds2("", post_data)
                 req = http.post(url=setting.bbs_sign_url, data=post_data, headers=header)
                 log.debug(req.text)
                 data = req.json()
-                if data["retcode"] == 1034:
+                retcode = data.get("retcode")
+                if retcode == 1034:
                     log.warning("社区签到触发验证码")
                     challenge = self.get_pass_challenge()
                     if challenge is not None:
                         header["x-rpc-challenge"] = challenge
-                elif "err" not in data["message"] and data["retcode"] == 0:
-                    log.info(str(forum["name"] + data["message"]))
+                elif retcode == 0:
+                    log.info(f"{forum['name']}签到成功~")
                     wait()
                     break
-                elif data["retcode"] == -100:
+                elif retcode in (1008, 1009):
+                    # 1008: 打卡失败或重复打卡（今天已签）；1009: 已签到
+                    log.info(f"{forum['name']}今天已经签到过了~")
+                    break
+                elif retcode == -100:
                     log.error("签到失败，你的 cookie 可能已过期，请重新设置 cookie。")
                     config.clear_stoken()
                     raise StokenError('Stoken expires')
                 else:
-                    log.error(f'未知错误：{req.text}')
+                    log.error(f"{forum['name']}签到失败：{req.text}")
             if challenge is not None:
-                header.pop("x-rpc-challenge")
+                header.pop("x-rpc-challenge", None)
 
     # 看帖子
     def read_posts(self, post_info):
@@ -280,6 +283,10 @@ class Mihoyobbs:
 
     def run_task(self):
         return_data = "米游社: "
+        # 先执行社区签到：任务列表的 sign 标志不代表每个论坛都签过，必须逐个签到。
+        # 即使其它任务都显示完成，也要保证 8 个社区都被签到一遍。
+        if self.bbs_config["checkin"]:
+            self.signing()
         if self.task_do["sign"] and self.task_do["read"] and self.task_do["like"] and \
                 self.task_do["share"]:
             return_data += "\n" + f"今天已经全部完成了！\n" \
@@ -291,8 +298,6 @@ class Mihoyobbs:
             if i > 0:
                 wait()
                 self.refresh_list()
-            if self.bbs_config["checkin"]:
-                self.signing()
             self.post_task()
             self.get_tasks_list()
             i += 1
