@@ -6,6 +6,20 @@ import uuid
 
 import setting
 
+# 进程级 lifecycle_id，对应请求头 x-rpc-lifecycle_id
+_lifecycle_id = ""
+
+
+def refresh_lifecycle_id() -> None:
+    """刷新本进程的 lifecycle_id（进程启动时调用一次）。"""
+    global _lifecycle_id
+    _lifecycle_id = str(uuid.uuid4())
+
+
+def get_lifecycle_id() -> str:
+    """获取本次进程的 lifecycle_id。"""
+    return _lifecycle_id
+
 
 def md5(text: str) -> str:
     """
