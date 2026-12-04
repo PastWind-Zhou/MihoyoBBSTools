@@ -34,6 +34,8 @@ def hoyo_checkin(event_base_url: str, act_id: str) -> str:
     }
     if act_id == setting.os_zzz_act_id:
         headers['x-rpc-signgame'] = "zzz"
+    elif act_id == setting.os_hyg_act_id:
+        headers['x-rpc-signgame'] = "hyg"
 
     info_list = http.get(info_url, headers=headers).json()
 
@@ -119,6 +121,13 @@ def zzz():
     log.info(f"正在进行「绝区零」签到")
     ret_msg = '绝区零：\n' + hoyo_checkin("https://sg-act-nap-api.hoyolab.com/event/luna/zzz/os",
                                       setting.os_zzz_act_id)
+    return ret_msg
+
+
+def hyg():
+    log.info(f"正在进行「星布谷地」签到")
+    ret_msg = '星布谷地：\n' + hoyo_checkin("https://sg-act-public-api.hoyolab.com/event/luna/hyg/os",
+                                      setting.os_hyg_act_id)
     return ret_msg
 
 
