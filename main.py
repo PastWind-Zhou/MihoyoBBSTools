@@ -120,6 +120,7 @@ def main() -> Tuple[int, str]:
     if not success:
         return StatusCode.FAILURE.value, msg
 
+    tools.refresh_lifecycle_id()
     handle_login()
 
     if config.config["account"]["cookie"] == "CookieError":
@@ -150,6 +151,7 @@ def main() -> Tuple[int, str]:
 def task_run() -> None:
     """任务运行入口"""
 
+    message = ""
     try:
         status_code, message = main()
         push_message = message
