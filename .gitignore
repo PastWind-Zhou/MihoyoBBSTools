@@ -152,3 +152,19 @@ yaml/
 
 # Nix 编译输出
 result/
+
+# 本地定制补充
+# 配置文件备份（可能含真实 stoken / cookie / webhook 密钥）
+config/*.bak.*
+config/*.fixed.*
+config/*.bak
+config/*.fixed
+
+# 本地运行时目录
+logs/
+
+# WorkBuddy 会话记忆目录（仅本机使用）
+.workbuddy/
+
+# 缓存目录
+.cache/

@@ -62,6 +62,84 @@
 
   13. 多用户的请使用`python main_multi.py`，多用户在需要自动执行的情况下请使用`python main_multi.py autorun`
 
+## 用短信验证码获取 stoken（推荐，无需抓包）
+
+除了下面的手动抓 Cookie 方式，项目自带了短信验证码登录工具，**不需要抓包、不需要 F12 调试**，几步就能拿到 stoken 并自动写回配置文件。
+
+### 准备
+
+```bash
+# 短信登录需要 RSA 加密库（二选一）
+pip install pycryptodome
+# 或
+pip install rsa
+```
+
+### 使用步骤
+
+1. **在手机米游社 App 上触发短信验证码**
+
+   打开手机上的米游社 App，点击「登录」触发短信验证码下发。
+   （在 App 内点「我的 → 签到」等需要登录的入口同样可以触发）
+
+2. **在项目目录执行登录命令**
+
+   ```bash
+   python tools/sms_login.py
+   ```
+
+   命令会依次提示你输入：
+
+   - `请输入手机号:` —— 填你的手机号
+   - `请输入短信验证码:` —— 填收到的验证码（**输入时不回显**，不会留在终端记录里）
+
+3. **自动完成**
+
+   脚本会自动完成：
+
+   - 用验证码登录米游社，取到 `stoken` / `stuid` / `mid`
+   - 换取 `ltoken` / `cookie_token`（v1、v2 两套）
+   - 组装完整 Cookie 字符串
+   - **只更新 `config/config.yaml` 里 `account` 段的 4 个字段**
+     （`cookie` / `stuid` / `stoken` / `mid`），其余配置（游戏签到开关、社区列表、
+     设备信息等）**原样保留，不会被覆盖**
+
+4. 完成后直接跑签到即可：
+
+   ```bash
+   python main.py
+   ```
+
+### 命令行参数方式
+
+如果想用参数直接传（适合写进自动化脚本），可以这样用：
+
+```bash
+python tools/sms_login.py login <手机号> <验证码>
+```
+
+> ⚠️ 用参数方式时，手机号和验证码会留在 shell 历史记录里，日常使用建议用默认的交互式方式。
+
+### 让脚本自己发验证码
+
+通常不需要（App 触发的验证码就够了）。如果确实需要脚本下发：
+
+```bash
+python tools/sms_login.py send <手机号>
+```
+
+触发人机验证（Geetest）时，把返回的 `aigis` 数据带上重试：
+
+```bash
+python tools/sms_login.py send <手机号> --aigis "<session_id>;<base64_validate>"
+```
+
+### 说明
+
+- 工具只负责**获取凭证**，不参与签到调度；签到仍由 `main.py` / Docker 容器执行。
+- 写入的配置路径默认为项目内的 `config/config.yaml`，可用环境变量 `CONFIG_PATH` 覆盖。
+- `stoken` 有效期较长，但失效后用同样的方式重新登录一次即可，无需再抓包。
+
 ## 获取米游社 Cookie
 
 1. 打开你的浏览器,进入**无痕/隐身模式**
