@@ -39,6 +39,7 @@ game_id2name = {
     "hkrpg_cn": "崩坏：星穹铁道",
     "nap_cn": "绝区零",
     "abc_cn": "崩坏：因缘精灵",
+    "hyg_cn": "星布谷地",
 }
 
 game_id2config = {
@@ -49,6 +50,7 @@ game_id2config = {
     "hkrpg_cn": "honkaisr",
     "nap_cn": "zzz",
     "abc_cn": "hna",
+    "hyg_cn": "hyg",
 }
 
 # 游戏签到的请求头
@@ -131,6 +133,10 @@ zzz_game_checkin_rewards = f"{zzz_web_api}/event/luna/zzz/home?lang={cn_game_lan
 zzz_game_is_signurl = f"{zzz_web_api}/event/luna/zzz/info?lang={cn_game_lang}"
 zzz_game_sign_url = f"{zzz_web_api}/event/luna/zzz/sign"
 zzz_act_id = "e202406242138391"
+
+# 星布谷地自动签到相关设置
+hyg_act_id = "e202611241658231"
+hyg_sign_game = "hyg"  # 请求头 x-rpc-signgame 的值
 
 # 云原神相关api
 cloud_genshin_api = "https://api-cloudgame.mihoyo.com"

@@ -232,6 +232,20 @@ class ZZZ(GameCheckin):
         self.init()
 
 
+class Hyg(GameCheckin):
+    """星布谷地每日签到。
+
+    签到接口为 luna 通用接口，但必须携带请求头 x-rpc-signgame=hyg，
+    否则服务端会返回 -500001（活动查询失败）。
+    """
+
+    def __init__(self):
+        super().__init__("hyg_cn", "hyg", "星布谷地", setting.hyg_act_id, "种星人")
+        self.headers["Origin"] = "https://act.mihoyo.com"
+        self.headers["x-rpc-signgame"] = setting.hyg_sign_game
+        self.init()
+
+
 def checkin_game(game_name, game_module, game_print_name=""):
     game_config = config.config["games"]["cn"][game_name]
     if game_config["checkin"]:
@@ -251,7 +265,8 @@ def run_task():
         ("未定事件簿", "tears_of_themis", TearsOfThemis),
         ("原神", "genshin", Genshin),
         ("崩坏：星穹铁道", "honkai_sr", Honkaisr),
-        ("绝区零", "zzz", ZZZ)
+        ("绝区零", "zzz", ZZZ),
+        ("星布谷地", "hyg", Hyg),
     ]
     return_data = ''
     for game_print_name, game_name, game_module in games:
