@@ -11,7 +11,7 @@ serverless = False
 update_config_need = False
 
 config = {
-    'enable': True, 'version': 15, "push": "",
+    'enable': True, 'version': 16, "push": "",
     'account': {'cookie': '', 'stuid': '', 'stoken': '', 'mid': ''},
     'device': {'name': 'Xiaomi MI 6', 'model': 'Mi 6', 'id': '', 'fp': ''},
     'mihoyobbs': {
@@ -29,7 +29,8 @@ config = {
             'honkai3rd': {'checkin': False, 'black_list': []},
             'tears_of_themis': {'checkin': False, 'black_list': []},
             'honkai_sr': {'checkin': False, 'black_list': []},
-            'zzz': {'checkin': False, 'black_list': []}
+            'zzz': {'checkin': False, 'black_list': []},
+            'hyg': {'checkin': False, 'black_list': []}
         },
         'os': {
             'enable': False, 'cookie': '', 'lang': 'zh-cn',
@@ -37,7 +38,8 @@ config = {
             'honkai3rd': {'checkin': False, 'black_list': []},
             'tears_of_themis': {'checkin': False, 'black_list': []},
             'honkai_sr': {'checkin': False, 'black_list': []},
-            'zzz': {'checkin': False, 'black_list': []}
+            'zzz': {'checkin': False, 'black_list': []},
+            'hyg': {'checkin': False, 'black_list': []}
         }
     },
     'cloud_games': {
@@ -123,6 +125,29 @@ def update_v14_update(data: dict):
     return new_config
 
 
+def update_v15_update(data: dict):
+    global update_config_need
+    update_config_need = True
+    new_config = deepcopy(data)
+    new_config['version'] = 16
+
+    # 新增星布谷地签到开关。
+    # 键名用 hyg（与 setting.game_id2config 中 hyg_cn -> hyg 一致）。
+    # 官方上游用的是 planet，这里两个名字都认：已存在 planet 的直接沿用其设置，
+    # 否则建 hyg；两种都不存在则建 hyg。绝不能覆盖用户已有的取值。
+    for region in ('cn', 'os'):
+        games = new_config.get('games', {}).get(region)
+        if not isinstance(games, dict):
+            continue
+        if 'planet' in games and 'hyg' not in games:
+            games['hyg'] = games['planet']
+        elif 'hyg' not in games:
+            games['hyg'] = {'checkin': False, 'black_list': []}
+
+    log.info("config 已升级到：16")
+    return new_config
+
+
 def load_config(p_path=None):
     global config
     if not p_path:
@@ -138,6 +163,8 @@ def load_config(p_path=None):
             data = config_v13_update(data)
         if data['version'] == 14:
             data = update_v14_update(data)
+        if data['version'] == 15:
+            data = update_v15_update(data)
         save_config(p_config=data)
     # 去除cookie最末尾的空格
     data["account"]["cookie"] = str(data["account"]["cookie"]).rstrip(' ')
