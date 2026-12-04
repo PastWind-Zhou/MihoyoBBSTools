@@ -95,7 +95,7 @@ def main_multi(autorun: bool) -> tuple:
     if autorun:
         log.info(f"已搜索到 {len(config_list)} 个配置文件，正在开始执行！")
     else:
-        log.info(f"已搜索到 {len(config_list)} 个配置文件，请确认是否无多余文件！\r\n{config_list}")
+        log.info(f"已搜索到 {len(config_list)} 个配置文件，请确认是否无多余文件！\n{config_list}")
         try:
             input("请输入回车继续，需要重新搜索配置文件请 Ctrl+C 退出脚本")
         except KeyboardInterrupt:
@@ -130,7 +130,7 @@ def main_multi(autorun: bool) -> tuple:
     print("")
     push_message = f'脚本执行完毕，共执行{len(config_list)}个配置文件，成功{len(results["ok"])}个，' \
                    f'没执行{len(results["close"])}个，失败{len(results["error"])}个' \
-                   f'\r\n没执行的配置文件：{results["close"]}\r\n执行失败的配置文件：{results["error"]}\r\n' \
+                   f'\n没执行的配置文件：{results["close"]}\n执行失败的配置文件：{results["error"]}\n' \
                    f'触发游戏签到验证码的配置文件：{results["captcha"]}'
     log.info(push_message)
     # 更清晰的状态码逻辑

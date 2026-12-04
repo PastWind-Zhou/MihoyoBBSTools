@@ -143,7 +143,7 @@ class GameCheckin:
                 continue
             sign_days = is_data["total_sign_day"] - 1
             if is_data["is_sign"]:
-                log.info(f"{self.player_name}「{account[0]}」今天已经签到过了~\r\n今天获得的奖"
+                log.info(f"{self.player_name}「{account[0]}」今天已经签到过了~\n今天获得的奖"
                          f"励是{tools.get_item(self.checkin_rewards[sign_days])}")
                 sign_days += 1
             else:
@@ -157,12 +157,12 @@ class GameCheckin:
                     data = req.json()
                     if data["retcode"] == 0 and data["data"]["success"] == 0:
                         log.info(
-                            f"{self.player_name}「{account[0]}」签到成功~\r\n今天获得的奖励是"
+                            f"{self.player_name}「{account[0]}」签到成功~\n今天获得的奖励是"
                             f"{tools.get_item(self.checkin_rewards[0 if sign_days == 0 else sign_days + 1])}")
                         sign_days += 2
                     elif data["retcode"] == -5003:
                         log.info(
-                            f"{self.player_name}{account[0]}今天已经签到过了~\r\n今天获得的奖励是"
+                            f"{self.player_name}{account[0]}今天已经签到过了~\n今天获得的奖励是"
                             f"{tools.get_item(self.checkin_rewards[sign_days])}")
                     else:
                         s = "账号签到失败！"

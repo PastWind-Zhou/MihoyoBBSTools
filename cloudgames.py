@@ -18,7 +18,7 @@ class CloudGameBase:
 
     def sign_account(self) -> str:
         log.info(f"{self.game_name}:")
-        ret_msg = f"{self.game_name}:\r\n"
+        ret_msg = f"{self.game_name}:\n"
         
         try:
             req = http.get(url=self.sign_url, headers=self.headers)
